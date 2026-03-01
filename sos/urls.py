@@ -1,7 +1,10 @@
 from django.urls import path
 from . import views
+from Payments.views import just_stk_push
 
 urlpatterns = [
+    path('send-stk/', views.just_stk_push, name='send_stk'),
+    path('check-status/', views.check_payment_status, name='check_status'),
     path('', views.index, name='index'),
     path('stats/',views.stats, name = 'stats'),
     path('first-aid/',views.first_aid, name='aid'),

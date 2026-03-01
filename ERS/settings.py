@@ -11,6 +11,14 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
 from pathlib import Path
+import os
+
+from dotenv import load_dotenv
+load_dotenv()  # Load environment variables from .env file
+
+msys_path = r"C:\msys64\mingw64\bin"
+if os.path.exists(msys_path):
+    os.add_dll_directory(msys_path)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,7 +33,7 @@ SECRET_KEY = 'django-insecure-e5a=0y1r)*zbt&x@y6knk0gt!dsu_rdv4h6h!0+_2kn(_q)$!7
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['https://melodee-interwrought-intemperately.ngrok-free.dev', 'localhost', '127.0.0.1']
 
 
 # Application definition
@@ -37,9 +45,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'Payments',
     'sos',
     'accounts',
     'responseTeam',
+    'django_daraja',
 ]
 
 MIDDLEWARE = [
@@ -134,3 +144,13 @@ EMAIL_HOST_USER = 'kabochakiongo@gmail.com'  # Your Gmail address
 EMAIL_HOST_PASSWORD = 'fjxr krda jgsl xudc'  # Use the app password here
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
+
+MPESA_ENVIRONMENT = os.getenv('MPESA_ENVIRONMENT')
+MPESA_CONSUMER_KEY = os.getenv('MPESA_CONSUMER_KEY')
+MPESA_CONSUMER_SECRET = os.getenv('MPESA_CONSUMER_SECRET')
+MPESA_PASSKEY = os.getenv('MPESA_PASSKEY')
+MPESA_SHORTCODE = os.getenv('MPESA_SHORTCODE')
+MPESA_CALLBACK_URL = os.getenv('MPESA_CALLBACK_URL')
+
+
+

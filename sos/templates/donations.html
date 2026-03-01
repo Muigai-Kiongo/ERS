@@ -1,19 +1,206 @@
-{%extends 'index.html'%} {%block content%}
+{% extends 'index.html' %}
 
-<div class="content">
-  <h2>
-    A single <strong>Contribution</strong> a Single
-    <strong>Donations </strong> Saves A <strong>Life</strong>
-  </h2>
-
-  <iframe src="http://tinypesa.com/Rbokk" class="iframe-container"></iframe>
-</div>
+{% block content %}
 <style>
-  .iframe-container {
-    width: 100%;
-    height: 350px; /* Adjust height as needed */
-    border: none; /* Remove border */
-  }
+    
+    #mpesa-overlay {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        width: 100vw !important;
+        height: 100vh !important;
+        background: linear-gradient(135deg, white, #43a047 100%) !important;
+        z-index: 9999 !important; 
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 !important;
+        padding: 20px !important;
+    }
+
+    .donation-card-wide {
+        background: white !important;
+        width: 100% !important;
+        max-width: 600px !important;
+        border-radius: 20px !important;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.4) !important;
+        overflow: hidden !important;
+        animation: slideIn 0.4s ease-out;
+    }
+
+    .donation-header {
+        background: #4caf50 !important;
+        color: white !important;
+        padding: 40px !important;
+        text-align: center !important;
+        border-bottom: 5px solid #388e3c !important;
+    }
+
+    .donation-body {
+        padding: 40px !important;
+    }
+
+    .custom-input {
+        width: 100% !important;
+        padding: 15px !important;
+        border: 2px solid #e0e0e0 !important;
+        border-radius: 12px !important;
+        font-size: 1.1rem !important;
+        margin-top: 5px !important;
+        margin-bottom: 20px !important;
+    }
+
+    .custom-input:focus {
+        border-color: #4caf50 !important;
+        outline: none !important;
+        box-shadow: 0 0 10px rgba(76, 175, 80, 0.2) !important;
+    }
+
+    .submit-btn-green {
+        width: 100% !important;
+        padding: 18px !important;
+        background: #4caf50 !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 12px !important;
+        font-size: 1.2rem !important;
+        font-weight: bold !important;
+        cursor: pointer !important;
+        transition: 0.3s !important;
+    }
+
+    .submit-btn-green:hover {
+        background: #2e7d32 !important;
+        transform: translateY(-2px) !important;
+    }
+
+    .close-donation {
+        position: absolute;
+        top: 20px;
+        right: 30px;
+        color: white;
+        font-size: 35px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 </style>
 
-{%endblock%}
+<div id="mpesa-overlay">
+    <a href="/" class="close-donation">&times;</a>
+
+    <div class="donation-card-wide">
+        <div class="donation-header">
+            <h1 style="margin:0; font-weight:800; font-size: 1.8rem;">M-PESA DONATION</h1>
+            <p style="margin:5px 0 0; opacity:0.9;">Emergency Response System</p>
+        </div>
+
+        <div class="donation-body">
+            <form id="stkPushForm">
+                {% csrf_token %}
+                
+                <label style="color:#2e7d32; font-weight:bold; font-size: 0.9rem;">PHONE NUMBER</label>
+                <input type="text" name="phone" placeholder="e.g. 0712345678" class="custom-input" required>
+
+                <label style="color:#2e7d32; font-weight:bold; font-size: 0.9rem;">AMOUNT (KES)</label>
+                <input type="number" name="amount" value="10" class="custom-input" required>
+
+                <button type="submit" id="submitBtn" class="submit-btn-green">
+                    PROCEED TO PAYMENT
+                </button>
+            </form>
+
+            <div id="feedbackContainer" class="mt-4 d-none text-center">
+                <hr>
+                <div class="d-flex align-items-center justify-content-center py-2">
+                    <div id="spinner" class="spinner-border spinner-border-sm text-success me-2" role="status"></div>
+                    <span id="feedbackText" class="fw-bold text-success"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+window.onload = function() {
+    const donationForm = document.getElementById('stkPushForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const feedbackText = document.getElementById('feedbackText');
+    const feedbackContainer = document.getElementById('feedbackContainer');
+
+    if (donationForm) {
+        donationForm.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            
+            submitBtn.disabled = true;
+            submitBtn.innerText = "WAITING FOR PIN...";
+            feedbackContainer.style.display = 'block';
+            feedbackContainer.classList.remove('d-none');
+            
+            feedbackText.innerText = "Connecting to M-Pesa... check your phone.";
+            feedbackText.style.color = "#2e7d32";
+
+            const formData = new FormData(this);
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            fetch("{% url 'send_stk' %}", {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-CSRFToken': csrfToken }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'pending') {
+                    // If we have a real ID, poll. If it's the dummy 'WAIT' ID, just wait.
+                    if (data.checkout_id !== "WAIT_FOR_PROMPT") {
+                        startPolling(data.checkout_id);
+                    } else {
+                        feedbackText.innerText = "M-Pesa is slow... please wait 20 seconds for the prompt.";
+                        feedbackText.style.color = "orange";
+                        // Re-enable button after a long delay if no prompt comes
+                        setTimeout(() => { submitBtn.disabled = false; submitBtn.innerText = "RETRY PAYMENT"; }, 20000);
+                    }
+                } else {
+                    showFailure();
+                }
+            })
+            .catch(error => {
+                // Catch the 500 crash but don't show "Failed" immediately
+                feedbackText.innerText = "Payment Failed.";
+                feedbackText.style.color = "orange";
+                setTimeout(() => { submitBtn.disabled = false; }, 10000);
+            });
+        });
+    }
+
+    function startPolling(checkoutId) {
+        const pollInterval = setInterval(() => {
+            fetch(`/check-status/?checkout_id=${checkoutId}`)
+            .then(res => res.json())
+            .then(statusData => {
+                if (statusData.status === 'success') {
+                    clearInterval(pollInterval);
+                    feedbackText.innerText = "Payment successful!\nCONFIRMED!!";
+                    feedbackText.style.color = "green";
+                    submitBtn.innerText = "SUCCESSFUL";
+                } else if (statusData.status === 'failed') {
+                    clearInterval(pollInterval);
+                    showFailure();
+                }
+            });
+        }, 4000);
+    }
+
+    function showFailure() {
+        feedbackText.innerText = "Payment has failed";
+        feedbackText.style.color = "red";
+        submitBtn.disabled = false;
+        submitBtn.innerText = "TRY AGAIN";
+    }
+};
+</script>
+{% endblock %}
