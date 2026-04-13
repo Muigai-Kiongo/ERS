@@ -217,15 +217,27 @@ def get_emergencies(report_type):
         return Emergency.objects.filter(reported_at__gte=year_start)
     return Emergency.objects.none()  # Return an empty queryset for invalid report types
 
+import io
+from django.http import FileResponse
+
 def generate_pdf_response(html_string, filename):
     html = HTML(string=html_string)
     pdf = html.write_pdf()
-    response = HttpResponse(pdf, content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="{filename}"'
-    return response
+    buffer = io.BytesIO(pdf)
+    return FileResponse(buffer, as_attachment=True, filename=filename)
 
 @staff_member_required
 def download_report(request, report_type):
     emergencies = get_emergencies(report_type)
-    html_string = render_to_string(f'report_generation/{report_type}_report.html', {'emergencies': emergencies})
-    return generate_pdf_response(html_string, f'{report_type}_report.pdf')
+    table_fragment = render_to_string(f'report_generation/{report_type}_report.html', {'emergencies': emergencies})
+    
+    context = {
+        'report_title': 'Overall System Incident Report',
+        'report_type': report_type,
+        'generated_by': request.user.username + " (System Staff)",
+        'date_generated': timezone.now().strftime("%Y-%m-%d %H:%M"),
+        'report_content': table_fragment
+    }
+    
+    html_string = render_to_string('reports/pdf_base.html', context)
+    return generate_pdf_response(html_string, f'Global_{report_type}_report.pdf')

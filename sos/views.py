@@ -96,10 +96,9 @@ def stats(request):
 
 @login_required
 def history(request):
-    incidents = Emergency.objects.all()
+    incidents = Emergency.objects.filter(reported_by=request.user).order_by('-reported_at')
     context ={
-        'incidents':incidents,
-
+        'incidents': incidents,
     }
     return render(request, 'history/history.html', context)
 
@@ -190,15 +189,27 @@ def get_emergencies(report_type, user):
         return Emergency.objects.filter(reported_at__gte=year_start, reported_by=user)
     return Emergency.objects.none()  # Return an empty queryset for invalid report types
 
+import io
+from django.http import FileResponse
+
 def generate_pdf_response(html_string, filename):
     html = HTML(string=html_string)
     pdf = html.write_pdf()
-    response = HttpResponse(pdf, content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="{filename}"'
-    return response
+    buffer = io.BytesIO(pdf)
+    return FileResponse(buffer, as_attachment=True, filename=filename)
 
 @login_required  # Ensure the user is logged in
 def download_report(request, report_type):
     emergencies = get_emergencies(report_type, request.user)  # Pass the logged-in user
-    html_string = render_to_string(f'reports/{report_type}_report.html', {'emergencies': emergencies})
+    table_fragment = render_to_string(f'reports/{report_type}_report.html', {'emergencies': emergencies})
+    
+    context = {
+        'report_title': 'Personal Incident Report',
+        'report_type': report_type,
+        'generated_by': request.user.username,
+        'date_generated': timezone.now().strftime("%Y-%m-%d %H:%M"),
+        'report_content': table_fragment
+    }
+    
+    html_string = render_to_string('reports/pdf_base.html', context)
     return generate_pdf_response(html_string, f'{report_type}_report.pdf')

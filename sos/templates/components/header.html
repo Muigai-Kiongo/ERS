@@ -1,27 +1,22 @@
 {% load static %}
 
-<header>
-  <div class="header-container">
-    <div class="header-left">
-      <a href="/home/" class="logo">
-        <img src="{% static 'img/ERS-logo.png' %}" alt="logo" />
-      </a>
+<div class="header-left">
+    <a href="{% url 'index' %}" class="logo">
+        <img src="{% static 'img/ERS-logo.png' %}" alt="ERS Logo" />
+    </a>
+    <h1>Emergency Response System</h1>
+</div>
 
-      <h1>Emergency Response System</h1>
-    </div>
-    <div class="header-right">
-      {% if user.is_authenticated %}
-      <h3>{{user.username}}</h3>
-      {% csrf_token %}
-      <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit" class="logout-button">Logout</button>
-      </form>
-      {% else %}
-      <a href="/accounts/login" class="login">Login</a>
-      <a href="/accounts/register" class="register">Register</a>
-      {% endif %}
-    </div>
-    <a href="{%url 'donate'%}">Donate</a>
-  </div>
-</header>
+<div class="header-right">
+    {% if user.is_authenticated %}
+        <h3>{{user.username}}</h3>
+        <form method="post" action="{% url 'logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="logout-button">Logout</button>
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}" class="login">Login</a>
+        <a href="{% url 'register' %}" class="register">Register</a>
+    {% endif %}
+    <a href="{% url 'donate' %}" class="donate-btn">Donate</a>
+</div>

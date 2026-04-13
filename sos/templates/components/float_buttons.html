@@ -1,24 +1,31 @@
 {% load static %}
-<link rel="stylesheet" href="{% static 'css/style.css' %}">
-<nav class="nav">
-    <a href="/report/" class="nav-item">
-        <img src="{%static 'img/ambulance.jpg'%}" alt="Hospital" class="nav-icon"/>
-        Hospital
+
+<div class="float-buttons-grid">
+    <a href="/report/" class="float-btn-card">
+        <div class="float-icon-wrapper">
+            <img src="{% static 'img/ambulance.jpg' %}" alt="Hospital" />
+        </div>
+        <span>Hospital</span>
     </a>
 
-    <a href="/report/" class="nav-item">
-        <img src="{% static 'img/fire-station.jpg'%}" alt="Firestation" class="nav-icon"/>
-        Firestation
+    <a href="/report/" class="float-btn-card">
+        <div class="float-icon-wrapper">
+            <img src="{% static 'img/fire-station.jpg' %}" alt="Firestation" />
+        </div>
+        <span>Firestation</span>
     </a>
 
-    <a href="/report/" class="nav-item">
-        <img src=" {%static 'img/natural-disaster.webp'%}" alt="Natural Disaster" class="nav-icon"/>
-        Natural Disaster
+    <a href="/report/" class="float-btn-card">
+        <div class="float-icon-wrapper">
+            <img src="{% static 'img/natural-disaster.webp' %}" alt="Natural Disaster" />
+        </div>
+        <span>Natural Disaster</span>
     </a>
 
-    <a href="/report/" class="nav-item">
-        <img src="{% static 'img/police-badge.jpg' %}" alt="Police" class="nav-icon"/>
-        Police
+    <a href="/report/" class="float-btn-card">
+        <div class="float-icon-wrapper">
+            <img src="{% static 'img/police-badge.jpg' %}" alt="Police" />
+        </div>
+        <span>Police</span>
     </a>
-</nav>
-
+</div>

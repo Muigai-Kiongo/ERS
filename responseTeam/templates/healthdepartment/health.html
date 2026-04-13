@@ -23,6 +23,7 @@
                 <td>{{ incident.reported_by }}</td>
                 <td>{{ incident.description }}</td>
                 <td>{{ incident.reported_at }}</td>
+                <td>{{ incident.location|default:"-" }} {{ incident.county|default:"" }}</td>
                 <td>{{ incident.status }}</td>
                 <td>{{ incident.assigned_team }}</td>
             </tr>

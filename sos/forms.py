@@ -4,25 +4,28 @@ from .models import Emergency, EmergencyType, ResponseTeam, EmergencyContacts, P
 class EmergencyReportForm(forms.ModelForm):
     class Meta:
         model = Emergency
-        fields = ['emergency_type', 'description', 'location']  # Removed 'assigned_teams'
+        fields = ['emergency_type', 'description', 'county', 'location', 'latitude', 'longitude']
         widgets = {
-            'location': forms.Select(attrs={'class': 'form-control'}),
+            'county': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Nairobi'}),
+            'location': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Kimathi Street'}),
+            'latitude': forms.HiddenInput(),
+            'longitude': forms.HiddenInput(),
             'description': forms.Textarea(attrs={'class': 'form-control', 'placeholder': 'Provide a detailed description of the emergency.', 'rows': 3}),
         }
         labels = {
             'emergency_type': 'Type of Emergency',
             'description': 'Description of the Emergency',
-            'location': 'Emergency Location',
+            'county': 'County',
+            'location': 'Specific Location',
         }
         help_texts = {
             'description': 'Provide a detailed description of the emergency.',
-            'location': 'Select the location of the emergency from the dropdown.',
+            'location': 'Please provide precise location details or use the auto-locator.',
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['emergency_type'].queryset = EmergencyType.objects.all()
-        self.fields['location'].choices = Emergency.LOCATION_CHOICES
 
     def clean_description(self):
         description = self.cleaned_data.get('description')

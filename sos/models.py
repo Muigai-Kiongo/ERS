@@ -20,17 +20,7 @@ class ResponseTeam(models.Model):
 
 
 class Emergency(models.Model):
-    # Define location choices
-    LOCATION_CHOICES = (
-        ('location_1', 'Thika Town'),
-        ('location_2', 'Bidco'),
-        ('location_3', 'Runda'),
-        ('location_4', 'Starehe'),
-        ('location_5', 'MKU'),
-        ('location_6', 'Thika Level 5'),
-        ('location_7', 'Kiandutu'),
-        ('location_8', 'Biafra'),
-    )
+    # Replaced static location choices with dynamic tracking fields
 
     STATUS_CHOICES = (
         ('reported', 'Reported'),
@@ -53,8 +43,11 @@ class Emergency(models.Model):
         related_name='assigned_emergencies'
     )
 
-    # Change location to a CharField with predefined choices
-    location = models.CharField(max_length=20, choices=LOCATION_CHOICES, default='location_1', help_text="Select the location of the emergency")
+    # Dynamic Location Tracking
+    county = models.CharField(max_length=100, blank=True, null=True, help_text="County of the emergency")
+    location = models.CharField(max_length=255, help_text="Specific location or area")
+    latitude = models.DecimalField(max_digits=12, decimal_places=8, blank=True, null=True)
+    longitude = models.DecimalField(max_digits=12, decimal_places=8, blank=True, null=True)
 
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='reported')
 
